@@ -38,6 +38,7 @@ export default function App() {
   const [name, setName] = useState('')
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [canInstall, setCanInstall] = useState(false)
+  const [range, setRange] = useState(30)
 
   useEffect(() => saveData(data), [data])
 
@@ -102,6 +103,30 @@ export default function App() {
     return { total, done }
   }, [data.habits, todayCompletions])
 
+  const analytics = useMemo(() => {
+    const days = []
+    const d = new Date()
+    for (let i = 0; i < range; i++) {
+      const key = d.toISOString().slice(0, 10)
+      days.push(key)
+      d.setDate(d.getDate() - 1)
+    }
+
+    const perHabit = data.habits.map(h => {
+      let count = 0
+      days.forEach(day => {
+        if (data.completions[day]?.[h.id]) count += 1
+      })
+      return { ...h, count }
+    })
+
+    const totalPossible = data.habits.length * range
+    const totalDone = perHabit.reduce((acc, h) => acc + h.count, 0)
+    const overallRate = totalPossible ? Math.round((totalDone / totalPossible) * 100) : 0
+
+    return { days, perHabit, totalDone, totalPossible, overallRate }
+  }, [data.habits, data.completions, range])
+
   return (
     <div className="app">
       <header className="header">
@@ -152,6 +177,46 @@ export default function App() {
             </div>
           )
         })}
+      </section>
+
+      <section className="card analytics">
+        <div className="analytics-header">
+          <h2>Analytics</h2>
+          <div className="range">
+            <button className={range === 7 ? 'active' : ''} onClick={() => setRange(7)}>7d</button>
+            <button className={range === 30 ? 'active' : ''} onClick={() => setRange(30)}>30d</button>
+            <button className={range === 365 ? 'active' : ''} onClick={() => setRange(365)}>365d</button>
+          </div>
+        </div>
+
+        <div className="overall">
+          <div>
+            <div className="label">Overall completion</div>
+            <div className="big">{analytics.overallRate}%</div>
+            <div className="muted">{analytics.totalDone} / {analytics.totalPossible} check‑ins</div>
+          </div>
+          <div className="bar">
+            <div className="fill" style={{ width: `${analytics.overallRate}%` }} />
+          </div>
+        </div>
+
+        <div className="per-habit">
+          {analytics.perHabit.map(h => {
+            const pct = range ? Math.round((h.count / range) * 100) : 0
+            return (
+              <div key={h.id} className="habit-row">
+                <div className="left">
+                  <div className="name">{h.name}</div>
+                  <div className="muted">{h.count} / {range} days</div>
+                </div>
+                <div className="bar">
+                  <div className="fill" style={{ width: `${pct}%` }} />
+                </div>
+                <div className="pct">{pct}%</div>
+              </div>
+            )
+          })}
+        </div>
       </section>
 
       <footer className="footer">

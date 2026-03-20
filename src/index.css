@@ -140,6 +140,82 @@ body {
   border-radius: 16px;
 }
 
+.analytics {
+  margin-top: 18px;
+}
+
+.analytics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.analytics-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.range button {
+  background: #0b1220;
+  color: #e2e8f0;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.range button.active {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.overall {
+  background: #0b1220;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.overall .big {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.bar {
+  height: 10px;
+  background: #0f172a;
+  border: 1px solid #1f2937;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #22c55e);
+}
+
+.per-habit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.habit-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.habit-row .pct {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
 .footer {
   margin-top: 24px;
   color: #64748b;
