@@ -36,8 +36,29 @@ function computeStreak(completions, habitId) {
 export default function App() {
   const [data, setData] = useState(() => loadData())
   const [name, setName] = useState('')
+  const [deferredPrompt, setDeferredPrompt] = useState(null)
+  const [canInstall, setCanInstall] = useState(false)
 
   useEffect(() => saveData(data), [data])
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault()
+      setDeferredPrompt(e)
+      setCanInstall(true)
+    }
+    window.addEventListener('beforeinstallprompt', handler)
+    window.addEventListener('appinstalled', () => setCanInstall(false))
+    return () => window.removeEventListener('beforeinstallprompt', handler)
+  }, [])
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return
+    deferredPrompt.prompt()
+    await deferredPrompt.userChoice
+    setDeferredPrompt(null)
+    setCanInstall(false)
+  }
 
   const today = todayKey()
   const todayCompletions = data.completions[today] || {}
@@ -91,6 +112,9 @@ export default function App() {
         <div className="today">
           <div className="date">{today}</div>
           <div className="progress">{stats.done}/{stats.total} done</div>
+          {canInstall && (
+            <button className="install" onClick={handleInstall}>Install App</button>
+          )}
         </div>
       </header>
 

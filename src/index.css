@@ -38,6 +38,17 @@ body {
 .date { font-weight: 600; }
 .progress { color: #38bdf8; }
 
+.install {
+  margin-top: 8px;
+  background: #22c55e;
+  color: #0b0f1a;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .card {
   margin-top: 18px;
   background: #0f172a;
